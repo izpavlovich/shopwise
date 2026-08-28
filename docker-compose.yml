@@ -36,6 +36,30 @@ services:
     depends_on:
       - db
 
+  # Express/TypeScript backend, running alongside the C# api. Same DB, same
+  # contract; published on 5101 so both can run at once. Point the frontend at
+  # it by setting the frontend's VITE_API_PROXY_TARGET to http://api-node:8080.
+  api-node:
+    build:
+      context: ./backend/shopwise-api
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      CHOKIDAR_USEPOLLING: "true"
+      ConnectionStrings__Default: "Host=db;Database=shopwise;Username=shopwise;Password=shopwise123"
+      Jwt__Key: "superSecretKeyThatShouldBeInVaultNotHere"
+      Jwt__Issuer: "ShopWise"
+      Jwt__Audience: "ShopWise"
+      Gemini__ApiKey: "${GEMINI_API_KEY:-}"
+    ports:
+      - "5101:8080"
+    volumes:
+      - ./backend/shopwise-api:/src
+      - api_node_modules:/src/node_modules
+    depends_on:
+      - db
+
   frontend:
     build:
       context: ./frontend/shopwise-ui
@@ -43,6 +67,9 @@ services:
     restart: unless-stopped
     environment:
       CHOKIDAR_USEPOLLING: "true"
+      # Which backend the frontend proxies to. Default: the C# api.
+      # Switch to the Express backend with: http://api-node:8080
+      VITE_API_PROXY_TARGET: "http://api:8080"
     ports:
       - "3000:5173"
     volumes:
@@ -63,3 +90,4 @@ volumes:
   postgres_data:
   api_bin:
   api_obj:
+  api_node_modules:

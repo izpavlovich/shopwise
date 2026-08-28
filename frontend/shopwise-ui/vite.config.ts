@@ -1,6 +1,11 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
+// In Docker the backend is reachable at http://api:8080 (compose sets
+// VITE_API_PROXY_TARGET). Running locally without Docker, it defaults to the
+// API's local address.
+const apiTarget = process.env.VITE_API_PROXY_TARGET || 'http://localhost:8080'
+
 export default defineConfig({
   plugins: [react()],
   server: {
@@ -13,11 +18,11 @@ export default defineConfig({
     },
     proxy: {
       '/api': {
-        target: 'http://api:8080',
+        target: apiTarget,
         changeOrigin: true,
       },
       '/images': {
-        target: 'http://api:8080',
+        target: apiTarget,
         changeOrigin: true,
       },
     },

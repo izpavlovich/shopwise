@@ -31,6 +31,24 @@ services:
     depends_on:
       - db
 
+  # Express/TypeScript backend alongside the C# api, published on 5101.
+  api-node:
+    build: ./backend/shopwise-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      ConnectionStrings__Default: "Host=db;Database=shopwise;Username=shopwise;Password=shopwise123"
+      Jwt__Key: "superSecretKeyThatShouldBeInVaultNotHere"
+      Jwt__Issuer: "ShopWise"
+      Jwt__Audience: "ShopWise"
+      Gemini__ApiKey: "${GEMINI_API_KEY:-}"
+    ports:
+      - "5101:8080"
+    volumes:
+      - ./backend/shopwise-api/public/images:/app/public/images
+    depends_on:
+      - db
+
   frontend:
     build: ./frontend/shopwise-ui
     restart: unless-stopped

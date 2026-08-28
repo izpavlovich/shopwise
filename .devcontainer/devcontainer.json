@@ -4,13 +4,15 @@
   "service": "devcontainer",
   "workspaceFolder": "/workspaces/shopwise",
   "features": {
-    "ghcr.io/devcontainers/features/dotnet:2": { "version": "8.0" }
+    "ghcr.io/devcontainers/features/dotnet:2": { "version": "8.0" },
+    "ghcr.io/devcontainers/features/node:1": { "version": "20" }
   },
   "overrideCommand": false,
-  "forwardPorts": [3000, 5100, 5432],
+  "forwardPorts": [3000, 5100, 5101, 5432],
   "portsAttributes": {
     "3000": { "label": "Frontend", "onAutoForward": "openBrowser" },
-    "5100": { "label": "API / Swagger" },
+    "5100": { "label": "C# API / Swagger" },
+    "5101": { "label": "Express API / Swagger" },
     "5432": { "label": "PostgreSQL" }
   },
   "customizations": {
@@ -20,6 +22,7 @@
         "ms-dotnettools.csdevkit",
         "dbaeumer.vscode-eslint",
         "esbenp.prettier-vscode",
+        "prisma.prisma",
         "ms-azuretools.vscode-docker",
         "mtxr.sqltools",
         "mtxr.sqltools-driver-pg"
